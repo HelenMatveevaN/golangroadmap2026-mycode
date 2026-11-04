@@ -1,0 +1,26 @@
+➜  5.1_sql_minimum git:(main) ✗ docker run --name postgres-sakila -p 5432:5432 -d sakiladb/postgres:latest
+
+Unable to find image 'sakiladb/postgres:latest' locally
+latest: Pulling from sakiladb/postgres
+55afa1ecc21d: Already exists
+4fea78c5766f: Pull complete
+5547cc751f26: Pull complete
+4b08d7cbdb42: Pull complete
+21111c9f880c: Pull complete
+d1f29473cdb7: Pull complete
+a60689792c91: Pull complete
+9e2236998047: Pull complete
+d5129de87fb5: Pull complete
+c32848ba65bc: Pull complete
+Digest: sha256:7848cf782d233daf13aca55a61262e5ee775299ee48509e6b1e32eddb2c1b2e2
+Status: Downloaded newer image for sakiladb/postgres:latest
+5e107a5cf3df6b7140b44e2bb576aa3e336e92689aa4f8cee2b1f17bc3aa9001
+
+База данных Sakila развернута локально и готова к работе.
+
+➜  5.1_sql_minimum git:(main) ✗ docker exec -it postgres-sakila psql -U sakila -d sakila
+
+psql (18.4)
+Type "help" for help.
+
+sakila=#
