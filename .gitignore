@@ -14,3 +14,13 @@ tasks.json
 
 # Другие системные файлы курсов
 .DS_Store
+
+# Прочие
+desc.txt
+Desc.txt
+doc.txt
+Doc.txt
+
+doc.txt
+Doc.txt
+.project
