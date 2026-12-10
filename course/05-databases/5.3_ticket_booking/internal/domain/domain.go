@@ -25,17 +25,20 @@ type Ticket struct {
 	EventID int64
 	UserID  int64
 	Status  TicketStatus
+	Cost    int64
 	PaidAt  *time.Time //*time.Time, чтобы для неоплаченных билетов (pending / cancelled) в БД уходил NULL
 }
 
+// типизированные статусы
 type TicketStatus string
 
 const (
-	TicketStatusPending   TicketStatus = "pending"
-	TicketStatusPaid      TicketStatus = "paid"
+	TicketStatusPending   TicketStatus = "pending" //в ожидании
+	TicketStatusPaid      TicketStatus = "paid"    //оплачено
 	TicketStatusCancelled TicketStatus = "cancelled"
 )
 
+// Контракты репозиториев
 // AccountRepository описывает атомарные операции со счетами в БД
 type AccountRepository interface {
 	GetByUserID(ctx context.Context, userID int64, forUpdate bool) (*Account, error)
