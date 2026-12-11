@@ -17,3 +17,4 @@ docker exec -it postgres-sakila psql -U sakila -d postgres -c "CREATE DATABASE l
 
 ## История миграций
 1. `create_authors_table` — создана таблица `authors` (id, name, birth_date, created_at, updated_at).
+2. `create_books_table` — создана таблица `books` (id, title, author_id с внешним ключом на `authors`, published_year, created_at, updated_at) и индекс `idx_books_author_id`.
