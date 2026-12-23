@@ -115,14 +115,6 @@ func (r *BookRepo) Delete(ctx context.Context, id int64) error {
 	return nil
 }
 
-/*
-Теперь добавим в BookRepo метод
-List(ctx context.Context, search string, cursor int64, limit int)
-([]domain.Book, error)
-
-(или структуру фильтра BookFilter).
-*/
-
 func (r *BookRepo) List(ctx context.Context, search string, cursor int64, limit int) ([]domain.Book, error) {
 	if limit <= 0 {
 		limit = 10
@@ -135,7 +127,6 @@ func (r *BookRepo) List(ctx context.Context, search string, cursor int64, limit 
 		args = append(args, search)
 		conditions = append(conditions, fmt.Sprintf("b.search_vector @@ plainto_tsquery('russian', $%d)", len(args)))
 	}
-
 	if cursor > 0 {
 		args = append(args, cursor)
 		conditions = append(conditions, fmt.Sprintf("b.id < $%d", len(args)))
@@ -146,33 +137,47 @@ func (r *BookRepo) List(ctx context.Context, search string, cursor int64, limit 
 		whereClause = "WHERE " + strings.Join(conditions, " AND ")
 	}
 
-	query := `SELECT id, email, name, age, created_at 
-	          FROM users 
-	          ORDER BY id DESC
-	          LIMIT $1 OFFSET $2;
-	`
+	args = append(args, limit)
 
-	// Query возвращает rows (множество строк)
-	/*rows, err := r.pool.Query(ctx, query, limit, offset)
+	query := fmt.Sprintf(`
+		SELECT b.id, b.author_id, a.name AS author_name, b.title,
+			   COALESCE(b.description, ''), COALESCE(b.published_year, 0),
+			   b.updated_at, b.created_at
+		email, name, age, created_at 
+		FROM books b
+		JOIN authors a ON a.id = b.author_id
+		%s 
+		ORDER BY b.id DESC
+		LIMIT $%d;
+	`, whereClause, len(args))
+
+	rows, err := r.pool.Query(ctx, query, args...)
 	if err != nil {
-		return nil, fmt.Errorf("failed to query users list: %w", err)
+		return nil, fmt.Errorf("failed to query books list: %w", err)
 	}
 	defer rows.Close()
 
-	var users []User
+	var books []domain.Book
 	for rows.Next() {
-		var u User
-		err := rows.Scan(&u.ID, &u.Email, &u.Name, &u.Age, &u.CreatedAt)
+		var b domain.Book
+		err := rows.Scan(
+			&b.ID,
+			&b.AuthorID,
+			&b.AuthorName,
+			&b.Title,
+			&b.Description,
+			&b.PublishedYear,
+			&b.UpdatedAt,
+			&b.CreatedAt)
 		if err != nil {
-			return nil, fmt.Errorf("failed to scan user row: %w", err)
+			return nil, fmt.Errorf("failed to scan book row: %w", err)
 		}
-		users = append(users, u)
+		books = append(books, b)
 	}
 
 	// Проверяем, не прервался ли цикл из-за ошибки (например, проблемы с сетью)
 	if err = rows.Err(); err != nil {
 		return nil, fmt.Errorf("rows iteration error: %w", err)
 	}
-
-	return users, nil*/
+	return books, nil
 }
