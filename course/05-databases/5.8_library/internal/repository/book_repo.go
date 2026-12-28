@@ -143,7 +143,6 @@ func (r *BookRepo) List(ctx context.Context, search string, cursor int64, limit 
 		SELECT b.id, b.author_id, a.name AS author_name, b.title,
 			   COALESCE(b.description, ''), COALESCE(b.published_year, 0),
 			   b.updated_at, b.created_at
-		email, name, age, created_at 
 		FROM books b
 		JOIN authors a ON a.id = b.author_id
 		%s 
