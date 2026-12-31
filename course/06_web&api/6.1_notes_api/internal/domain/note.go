@@ -5,7 +5,10 @@ import (
 	"time"
 )
 
-var ErrNotFound = errors.New("note not found")
+var (
+	ErrNotFound   = errors.New("note not found")
+	ErrEmptyTitle = errors.New("title cannot be empty")
+)
 
 type Note struct {
 	ID        int64     `json: "id"`
